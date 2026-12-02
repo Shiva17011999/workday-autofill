@@ -1,0 +1,87 @@
+<!doctype html>
+<!--
+  Demo harness: opens the extension's real options or popup page outside Chrome's extension
+  runtime, with a fake chrome.* API and made-up demo data ("Jane Doe").
+  Used for development and for the README screenshots.
+
+  Serve the repository root (e.g. `python -m http.server 8765`) and open:
+    /tests/demo.html?page=options   profile form
+    /tests/demo.html?page=popup     popup after a fill, with two unanswered questions
+-->
+<meta charset="utf-8">
+<title>Workday Autofill demo</title>
+<script>
+(async () => {
+  const page = new URLSearchParams(location.search).get('page') || 'options';
+  const store = {
+    account: { email: '', password: 'example-password', fill: true },
+    profile: {
+      personal: { firstName: 'Jane', lastName: 'Doe', email: 'jane.doe@example.com', phoneType: 'Mobile', phoneCountry: 'United States of America', phoneNumber: '6155550100' },
+      address: { line1: '100 Main Street', city: 'Nashville', state: 'TN', postalCode: '37209', country: 'United States of America' },
+      links: { linkedin: 'https://www.linkedin.com/in/janedoe', github: 'https://github.com/janedoe' },
+      application: { source: 'LinkedIn|Job Board', previousWorker: 'No', salary: '130000' },
+      work: [{ title: 'Workday Integration Consultant', company: 'Acme Corp', location: 'Nashville, TN', current: true, start: '2022-03', description: 'Built Workday Studio and Extend integrations.' }],
+      education: [{ school: 'State University', degree: "Bachelor's Degree|Bachelors", field: 'Computer Science', gpa: '3.7', start: '2015-08', end: '2019-05' }],
+      skills: 'Workday Studio, Workday Extend, XSLT, JavaScript',
+      eeo: { veteran: 'I am not a protected veteran|I am not a veteran|Not a veteran|No', disability: "No, I do not have a disability|No, I don't have a disability|No" },
+      qa: [
+        { match: 'willing to work weekends', answer: 'Yes' },
+        { match: 'notice period', answer: '2 weeks' },
+        { id: 'sponsorship', match: 'sponsorship|immigration filing|visa status|require.*visa', answer: 'No' },
+        { id: 'authorized', match: 'legally authorized|authorized to work|eligible to work|right to work', answer: 'Yes' },
+        { id: 'relocate', match: 'relocat', answer: 'Yes' },
+        { id: 'non-compete', match: 'non.?compete|non.?solicitation|restrictive covenant', answer: 'No' }
+      ],
+      qaVersion: 3
+    },
+    resume: { name: 'Jane_Doe_Resume.pdf', size: 184320, type: 'application/pdf', dataUrl: 'data:application/pdf;base64,AA==' }
+  };
+  const demoRun = {
+    step: 'Application Questions',
+    filled: ['Question: Are you legally authorized to work in the United States?',
+      'Question: Will you now or in the future require sponsorship?',
+      'Question: Would you consider relocating for this role?',
+      'Question: Are you subject to any non-compete or non-solicitation restrictions?'],
+    kept: [], missed: [],
+    required: ['What is your notice period with your current employer?', 'Are you willing to work night shifts?']
+  };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  window.chrome = {
+    storage: {
+      local: {
+        get: async () => clone(store),
+        set: async o => Object.assign(store, clone(o)),
+        remove: async k => { delete store[k]; }
+      },
+      onChanged: { addListener() {} }
+    },
+    runtime: { openOptionsPage() {} },
+    tabs: { query: async () => [{ id: 1, url: 'https://example.wd1.myworkdayjobs.com/apply' }] },
+    // ?notWorkday=1 shows the confirmation the popup asks for on sites outside Workday's domains.
+    scripting: { executeScript: async ({ func, args }) => (func ? [{ result: clone(
+      new URLSearchParams(location.search).get('notWorkday') && !(args && args[0])
+        ? { notWorkday: true, host: 'careers.example.com' } : demoRun) }] : []) }
+  };
+
+  // Load the real page, with paths rewritten to the repository root.
+  const html = (await (await fetch(`../${page}.html`)).text())
+    .replace(/(href|src)="(?!https?:|#|data:)([^"]+)"/g, '$1="../$2"');
+  document.open();
+  document.write(html);
+  document.close();
+
+  // ?section=s-qa shows just that section of the profile form (handy for screenshots).
+  const only = new URLSearchParams(location.search).get('section');
+  if (only) window.addEventListener('load', () => setTimeout(() => {
+    document.querySelectorAll('main > section').forEach(s => { if (s.id !== only) s.style.display = 'none'; });
+    const toc = document.querySelector('.toc'); if (toc) toc.style.display = 'none';
+  }, 100));
+
+  if (page === 'popup') {
+    window.addEventListener('load', () => setTimeout(() => {
+      document.body.style.margin = '0';
+      document.getElementById('fillBtn').click();
+    }, 150));
+  }
+})();
+</script>

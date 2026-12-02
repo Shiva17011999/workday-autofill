@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="">
+    <div>
+      <div class="title">Workday Autofill</div>
+      <div id="who" class="muted">Loading profile…</div>
+    </div>
+  </header>
+
+  <div id="checklist" class="checklist"></div>
+
+  <button id="fillBtn" class="primary">⚡ Autofill this page</button>
+  <div id="pageNote" class="muted small"></div>
+
+  <div id="result" class="result" hidden></div>
+
+  <div class="row">
+    <button id="editBtn" class="ghost">✎ Edit my information</button>
+  </div>
+  <div class="muted small foot">Fill each step, review it, then click Workday's “Save and Continue”. Shortcut: Alt+Shift+F</div>
+
+  <script src="profile-defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

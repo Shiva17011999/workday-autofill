@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chrome Web Store assets</title>
+<!-- Renders one Chrome Web Store image per ?asset= value, using the real extension pages with demo data.
+     scripts/store-assets.ps1 screenshots each one into docs/store/. Not part of the packaged extension.
+     asset = profile | fill | popup | qa | privacy  (1280×800)   or   tile  (440×280) -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow: hidden; }
+  /* Pinned to the top-left so nothing inside the frames can scroll the image. */
+  .shot, .tile { position: fixed; top: 0; left: 0; }
+  body { font: 16px/1.45 "Segoe UI", system-ui, sans-serif; color: #10233d; }
+  .shot { width: 1280px; height: 800px; display: grid; grid-template-columns: 400px 1fr; background: linear-gradient(135deg, #eaf2fb 0%, #f7f9fc 60%); }
+  .copy { padding: 0 28px 0 56px; display: flex; flex-direction: column; justify-content: center; }
+  .copy img { width: 56px; height: 56px; margin-bottom: 26px; }
+  .copy h1 { font-size: 40px; line-height: 1.12; margin: 0 0 18px; letter-spacing: -.5px; color: #0b1f3a; }
+  .copy p { margin: 0; font-size: 19px; color: #42536b; }
+  .stage { display: flex; align-items: center; justify-content: center; padding: 40px 48px 40px 8px; }
+  .window { background: #fff; border-radius: 12px; box-shadow: 0 18px 50px rgba(16, 35, 61, .18), 0 2px 6px rgba(16, 35, 61, .08); overflow: hidden; position: relative; }
+  .window .bar { height: 30px; background: #edf0f4; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+  .window .bar i { width: 11px; height: 11px; border-radius: 50%; background: #cfd5dd; }
+  .viewport { position: relative; overflow: hidden; }
+  .viewport iframe { border: 0; transform-origin: 0 0; position: absolute; left: 0; top: 0; background: #fff; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; }
+  .card { background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: 0 6px 20px rgba(16, 35, 61, .08); }
+  .card b { display: block; font-size: 19px; margin-bottom: 6px; color: #0b1f3a; }
+  .card span { color: #42536b; }
+  .card .ic { font-size: 26px; display: block; margin-bottom: 8px; }
+  .tile { width: 440px; height: 280px; background: linear-gradient(135deg, #005cb9 0%, #0a7be0 100%); color: #fff; padding: 34px 34px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .tile img { width: 64px; height: 64px; background: #fff; border-radius: 14px; padding: 6px; }
+  .tile h1 { margin: 0; font-size: 31px; line-height: 1.12; letter-spacing: -.3px; }
+  .tile p { margin: 0; font-size: 16px; opacity: .9; }
+</style>
+</head>
+<body>
+<script>
+  const ASSETS = {
+    profile: { h: 'Enter your details once', p: 'Contact details, work history, education, skills, resume and common answers. Saved in your browser and editable any time.', src: 'demo.html?page=options', w: 1240, ht: 1000, scale: 0.66 },
+    fill: { h: 'Fill each application step in one click', p: 'Text boxes, dropdowns, Yes/No questions, dates and resume upload. Then it clicks Save and Continue for you, and stops at Review so you submit.', src: 'mock-application-questions.html?autorun=1', w: 1100, ht: 960, scale: 0.75 },
+    popup: { h: 'Answer a new question once', p: 'Questions it couldn’t answer are listed in the popup. Type your answer and it’s used on every application after that.', src: 'demo.html?page=popup', w: 340, ht: 780, scale: 0.9, narrow: true },
+    qa: { h: 'Your own questions & answers', p: 'Add any question an employer asks, with your answer. Your rules are checked before the built-in ones.', src: 'demo.html?page=options&section=s-qa', w: 1240, ht: 1000, scale: 0.66 }
+  };
+  const asset = new URLSearchParams(location.search).get('asset') || 'profile';
+  const icon = '../icons/icon128.png';
+
+  if (asset === 'tile') {
+    document.body.innerHTML = `<div class="tile"><img src="${icon}" alt=""><h1>Fill job applications in one click</h1><p>For Workday career sites · Private · Free</p></div>`;
+  } else if (asset === 'privacy') {
+    document.body.innerHTML = `<div class="shot"><div class="copy"><img src="${icon}" alt=""><h1>Private by design</h1><p>Your profile never leaves your browser. There is nothing to sign up for.</p></div>
+      <div class="stage"><div class="cards">
+        <div class="card"><span class="ic">🔒</span><b>Stays on your computer</b><span>Saved in your browser’s extension storage. No server, no account, no analytics.</span></div>
+        <div class="card"><span class="ic">✋</span><b>You submit</b><span>It works through the steps for you, and stops at Review so you check everything and click Submit.</span></div>
+        <div class="card"><span class="ic">🛡️</span><b>Asks before other sites</b><span>Fills Workday career sites directly, and asks you first anywhere else.</span></div>
+        <div class="card"><span class="ic">👁️</span><b>No hidden fields</b><span>Only fields you can see are filled. Your Workday password goes only into Workday’s own sign-in pages.</span></div>
+        <div class="card"><span class="ic">📦</span><b>No remote code</b><span>Everything runs from the extension itself, with no third-party libraries.</span></div>
+        <div class="card"><span class="ic">📝</span><b>Open source</b><span>Read the code, report issues and suggest improvements on GitHub.</span></div>
+      </div></div></div>`;
+  } else {
+    const a = ASSETS[asset];
+    const vw = Math.round(a.w * a.scale), vh = Math.round(a.ht * a.scale);
+    document.body.innerHTML = `<div class="shot"><div class="copy"><img src="${icon}" alt=""><h1>${a.h}</h1><p>${a.p}</p></div>
+      <div class="stage"><div class="window"${a.narrow ? ' style="border-radius:14px"' : ''}>${a.narrow ? '' : '<div class="bar"><i></i><i></i><i></i></div>'}
+        <div class="viewport" style="width:${vw}px;height:${vh}px"><iframe src="${a.src}" style="width:${a.w}px;height:${a.ht}px;transform:scale(${a.scale})"></iframe></div>
+      </div></div></div>`;
+  }
+</script>
+</body>
+</html>

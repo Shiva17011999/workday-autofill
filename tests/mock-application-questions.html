@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock Workday — Application Questions</title>
+<!-- Test page that mimics a Workday "Application Questions" step. Serve the repo root, open
+     /tests/mock-application-questions.html and run `await __wdAutofill.run({ anyHost: true })` in DevTools (localhost is not a Workday domain), or add ?autorun=1. -->
+<style>
+  body { font: 15px/1.45 "Segoe UI", system-ui, sans-serif; margin: 0; background: #f3f4f6; color: #333; }
+  .page { max-width: 820px; margin: 0 auto; background: #fff; padding: 24px 48px 40px; min-height: 100vh; box-sizing: border-box; }
+  h2 { text-align: center; font-weight: 600; margin: 8px 0 16px; }
+  [data-automation-id="progressBar"] { display: none; }
+  .q { margin: 18px 0; }
+  .q label { font-weight: 600; display: block; margin-bottom: 6px; }
+  .q label [data-automation-id="richText"], .q label p { display: inline; margin: 0; }
+  .q abbr { color: #c00; text-decoration: none; margin-left: 2px; }
+  .q button, .q input:not([style]) { width: 420px; text-align: left; font: inherit; padding: 9px 12px; border: 1px solid #8a8a8a; border-radius: 4px; background: #fff; box-sizing: border-box; }
+  .q button::after { content: "▾"; float: right; color: #666; }
+  [role="listbox"].popup { position: absolute; background: #fff; border: 1px solid #999; list-style: none; padding: 0; margin: 0; z-index: 10; min-width: 240px; }
+  [role="option"] { padding: 4px 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<ol data-automation-id="progressBar"><li data-automation-id="progressBarActiveStep"><label>current step 4 of 7</label><label>Application Questions</label></li></ol>
+<div class="page">
+<h2>Application Questions</h2>
+<p>* Indicates a required field</p>
+
+<!-- Like the live page: the label's for= points at a hidden input, and the button's own name is "Select One Required". -->
+<div id="questions"></div>
+<div class="q" data-automation-id="formField-salary">
+  <label for="salaryInput">Desired Annual Base Salary<abbr title="required">*</abbr></label>
+  <input id="salaryInput" aria-required="true">
+</div>
+</div>
+
+<script>
+const QUESTIONS = [
+  'Are you legally authorized to work in the United States?',
+  'To obtain or maintain employment eligibility, will you now or in the future require work sponsorship for an immigration related employment benefit to work in the United States? Sponsorship for an immigration-related employment benefit includes any visa petition, application, transfer, or other action requiring Acme’s support. (Please ask us if you are uncertain whether you may need immigration sponsorship or desire clarification.)',
+  'If employed by Acme Corp, will your legal work authorization come from a visa or Employment Authorization Document (i.e., work permit)?',
+  'Are you a current Acme Corp employee?',
+  'Have you ever been employed by Acme Corp?',
+  'Do you have any relatives currently employed by Acme Corp?',
+  ['What is your notice period with your current employer?', 'Immediately|2 weeks|1 month|2 months or more']
+];
+const host = document.getElementById('questions');
+QUESTIONS.forEach((item, i) => {
+  const [q, options] = Array.isArray(item) ? item : [item, 'Yes|No'];
+  const guid = 'primaryQuestionnaire--a1b2c3' + i;
+  const div = document.createElement('div');
+  div.className = 'q';
+  div.innerHTML = `
+    <div><label for="${guid}-hidden"><div data-automation-id="richText"><p>${q}</p></div><abbr title="required">*</abbr></label></div>
+    <div><button id="${guid}" aria-haspopup="listbox" aria-label="Select One Required" data-options="${options}">Select One</button>
+      <input type="text" id="${guid}-hidden" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></div>`;
+  host.appendChild(div);
+});
+function closePopups() { document.querySelectorAll('.popup').forEach(p => p.remove()); }
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button[aria-haspopup="listbox"]');
+  if (!btn) { if (!e.target.closest('.popup')) closePopups(); return; }
+  closePopups();
+  const ul = document.createElement('ul');
+  ul.setAttribute('role', 'listbox'); ul.className = 'popup';
+  const r = btn.getBoundingClientRect();
+  ul.style.left = (r.left + scrollX) + 'px'; ul.style.top = (r.bottom + scrollY) + 'px';
+  for (const label of btn.dataset.options.split('|')) {
+    const li = document.createElement('li');
+    li.setAttribute('role', 'option');
+    li.innerHTML = `<div data-automation-id="promptOption">${label}</div>`;
+    li.addEventListener('click', ev => { ev.stopPropagation(); btn.textContent = label; btn.setAttribute('aria-label', label + ' Required'); closePopups(); });
+    ul.appendChild(li);
+  }
+  document.body.appendChild(ul);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopups(); });
+</script>
+
+<script>
+// chrome.storage stub: a profile saved by v1.1.0 (qaVersion 2), salary left blank.
+window.__store = { profile: {
+  personal: { firstName: 'Jane', lastName: 'Doe' },
+  application: { previousWorker: 'No', salary: '' },
+  qa: [
+    { id: 'sponsorship', match: 'sponsorship|immigration filing|visa status|require.*visa', answer: 'No' },
+    { id: 'authorized', match: 'legally authorized|authorized to work|eligible to work|right to work', answer: 'Yes' },
+    { id: 'export-control', match: 'export control|citizen.{0,3}national.{0,5}resident|embargoed|sanctioned countr', answer: 'No' },
+    { id: 'us-government', match: 'employee of the (united states|us|u s|federal)? ?government|government (official|employee)|federal employee', answer: 'No' },
+    { id: 'relocate', match: 'relocat', answer: 'Yes' },
+    { id: 'relative', match: 'relative|related to anyone|family member.*employ', answer: 'No' }
+  ],
+  qaVersion: 2
+} };
+window.chrome = { runtime: { id: 'mock' }, storage: {
+  local: { get: async () => JSON.parse(JSON.stringify(window.__store)), set: async o => Object.assign(window.__store, o) },
+  onChanged: { addListener() {} } } };
+</script>
+<script src="../profile-defaults.js"></script>
+<script src="../content.js"></script>
+<script>
+// ?autorun=1 fills the page as soon as it loads (used for the README screenshot).
+if (new URLSearchParams(location.search).get('autorun')) {
+  window.__store.profile.application.salary = '130000';
+  window.__store.profile.qa.unshift({ match: 'notice period', answer: '2 weeks' });
+  addEventListener('load', async () => { await window.__wdAutofill.run({ anyHost: true }); window.scrollTo(0, 0); });
+}
+</script>
+</body>
+</html>

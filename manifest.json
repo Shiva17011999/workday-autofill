@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Workday Autofill",
+  "version": "1.5.2",
+  "description": "Fill Workday job applications in one click from a profile you save once. Not affiliated with Workday, Inc.",
+  "permissions": ["storage", "activeTab", "scripting", "unlimitedStorage"],
+  "host_permissions": [
+    "https://*.myworkdayjobs.com/*",
+    "https://*.myworkdaysite.com/*",
+    "https://*.myworkday.com/*",
+    "https://*.workday.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Workday Autofill",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.myworkdayjobs.com/*",
+        "https://*.myworkdaysite.com/*",
+        "https://*.myworkday.com/*",
+        "https://*.workday.com/*"
+      ],
+      "js": ["profile-defaults.js", "content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "autofill-page": {
+      "suggested_key": { "default": "Alt+Shift+F" },
+      "description": "Autofill the current Workday page"
+    }
+  }
+}

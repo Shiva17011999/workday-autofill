@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock Workday — self-identification date</title>
+<!-- Test page for Workday's segmented date box (MM / DD / YYYY).
+     Box 1 copies the layout that broke in 1.5.1: all three parts share one container, typed digits
+     go to the part whose display was clicked last, and Workday ignores values set by script.
+     It starts half-filled as "01/DD/2026", like the bug.
+     Box 2 is the simpler layout, one container per part, that accepts typed values.
+     Serve the repo root, open /tests/mock-date.html and run `await __wdAutofill.run({ anyHost: true })`,
+     or add ?autorun=1. Both boxes must end up showing today's date. -->
+<style>
+  body { font: 15px/1.45 "Segoe UI", system-ui, sans-serif; margin: 0; background: #f3f4f6; color: #333; }
+  .page { max-width: 820px; margin: 0 auto; background: #fff; padding: 24px 48px 40px; min-height: 100vh; box-sizing: border-box; }
+  .q { margin: 18px 0; }
+  .q label { font-weight: 600; display: block; margin-bottom: 6px; }
+  [data-automation-id="dateInputWrapper"] { display: inline-flex; gap: 2px; border: 1px solid #8a8a8a; border-radius: 4px; padding: 8px 10px; font-family: monospace; font-size: 16px; }
+  .seg { position: relative; display: inline-block; }
+  .seg input, [data-automation-id="dateInputWrapper"] > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  [data-automation-id$="-display"] { display: inline-block; min-width: 2ch; cursor: text; }
+  [data-automation-id$="-display"].active { background: #dbeafe; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h2>Voluntary Self-Identification of Disability</h2>
+  <div class="q" data-automation-id="formField-name"><label for="sid-name">Name<abbr>*</abbr></label><input id="sid-name" value="Jane Doe"></div>
+  <div class="q" data-automation-id="formField-dateSignedOn">
+    <label for="selfIdentifiedDisabilityData--dateSignedOn">Date<abbr>*</abbr></label>
+    <div data-automation-id="dateInputWrapper" id="box1"></div>
+  </div>
+  <div class="q" data-automation-id="formField-otherDate">
+    <label for="otherSection--dateSignedOn">Today's date<abbr>*</abbr></label>
+    <div data-automation-id="dateInputWrapper" id="box2"></div>
+  </div>
+</div>
+<script>
+const SEGS = [['Month', 'MM', 2], ['Day', 'DD', 2], ['Year', 'YYYY', 4]];
+
+// Box 1: one container for all parts, key-driven, script-set values are thrown away.
+function makeKeyDriven(box, prefix, initial) {
+  const state = Object.assign({ Month: '', Day: '', Year: '' }, initial);
+  let active = null;
+  const els = {};
+  for (const [name, ph] of SEGS) {
+    const disp = document.createElement('span');
+    disp.setAttribute('data-automation-id', `dateSection${name}-display`);
+    disp.id = `${prefix}-dateSection${name}-display`;
+    const inp = document.createElement('input');
+    inp.setAttribute('data-automation-id', `dateSection${name}-input`);
+    inp.id = `${prefix}-dateSection${name}-input`;
+    inp.setAttribute('role', 'spinbutton');
+    disp.addEventListener('mousedown', () => { active = name; inp.focus(); draw(); });
+    inp.addEventListener('input', () => draw());           // like a controlled input: script values don't stick
+    els[name] = { disp, inp, ph };
+    box.append(disp, inp);
+    if (name !== 'Year') box.append(document.createTextNode('/'));
+  }
+  box.addEventListener('keydown', e => {
+    if (!active) return;
+    const max = active === 'Year' ? 4 : 2;
+    if (e.key === 'Backspace') { state[active] = ''; draw(); return; }
+    if (!/^\d$/.test(e.key)) return;
+    state[active] = (state[active].length >= max ? '' : state[active]) + e.key;
+    const full = state[active].length === max || (active === 'Month' && Number(state.Month) > 1) || (active === 'Day' && Number(state.Day) > 3);
+    if (full) {
+      if (active === 'Month' && state.Month.length === 1) state.Month = '0' + state.Month;
+      if (active === 'Day' && state.Day.length === 1) state.Day = '0' + state.Day;
+      const next = { Month: 'Day', Day: 'Year', Year: null }[active];
+      if (next) { active = next; els[next].inp.focus(); }
+    }
+    draw();
+  });
+  function draw() {
+    for (const [name] of SEGS) {
+      const { disp, inp, ph } = els[name];
+      disp.textContent = state[name] || ph;
+      disp.classList.toggle('active', active === name);
+      inp.value = state[name];
+      if (state[name]) inp.setAttribute('aria-valuenow', String(Number(state[name]))); else inp.removeAttribute('aria-valuenow');
+    }
+  }
+  draw();
+  return state;
+}
+
+// Box 2: one container per part; accepts values set with input events.
+function makeValueDriven(box, prefix) {
+  for (const [name, ph] of SEGS) {
+    const seg = document.createElement('span'); seg.className = 'seg';
+    const disp = document.createElement('span');
+    disp.setAttribute('data-automation-id', `dateSection${name}-display`);
+    disp.textContent = ph;
+    const inp = document.createElement('input');
+    inp.setAttribute('data-automation-id', `dateSection${name}-input`);
+    inp.id = `${prefix}-dateSection${name}-input`;
+    inp.addEventListener('input', () => { disp.textContent = inp.value || ph; });
+    disp.addEventListener('mousedown', () => inp.focus());
+    seg.append(disp, inp);
+    box.append(seg);
+    if (name !== 'Year') box.append(document.createTextNode('/'));
+  }
+}
+
+window.__box1 = makeKeyDriven(document.getElementById('box1'), 'selfIdentifiedDisabilityData--dateSignedOn', { Month: '01', Year: '2026' });
+makeValueDriven(document.getElementById('box2'), 'otherSection--dateSignedOn');
+
+window.chrome = { runtime: { id: 'mock' }, storage: {
+  local: { get: async () => ({ profile: { personal: { firstName: 'Jane', lastName: 'Doe' } } }), set: async () => {} },
+  onChanged: { addListener() {} } } };
+</script>
+<script src="../profile-defaults.js"></script>
+<script src="../content.js"></script>
+<script>
+if (new URLSearchParams(location.search).get('autorun')) addEventListener('load', async () => { window.__result = await window.__wdAutofill.run({ anyHost: true }); });
+</script>
+</body>
+</html>

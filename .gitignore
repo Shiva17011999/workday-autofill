@@ -1,0 +1,13 @@
+# Built packages (create with scripts/package.ps1)
+dist/
+*.zip
+
+# Never commit a personal profile export
+workday-autofill-profile*.json
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Workday Autofill — My Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="icons/icon48.png" alt=""><div><h1>Workday Autofill</h1><p>Fill this in once — changes save automatically. Click the extension on any Workday application to use it.</p></div></div>
+    <div class="actions">
+      <button type="button" id="exportBtn" class="ghost">Export</button>
+      <label class="ghost file-btn">Import<input type="file" id="importFile" accept="application/json" hidden></label>
+      <button type="button" id="saveBtn" class="primary" title="Changes save automatically; click to save right now">Saved ✓</button>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#s-account">Sign-in</a><a href="#s-personal">Personal</a><a href="#s-address">Address</a><a href="#s-links">Links</a><a href="#s-resume">Resume</a>
+    <a href="#s-application">Application</a><a href="#s-work">Experience</a><a href="#s-education">Education</a>
+    <a href="#s-skills">Skills & languages</a><a href="#s-eeo">Voluntary disclosures</a><a href="#s-qa">My questions &amp; answers</a><a href="#s-settings">Settings</a>
+  </nav>
+
+  <main>
+    <section id="s-account" class="card">
+      <h2>Workday sign-in</h2>
+      <div class="grid">
+        <label>Sign-in email<input type="email" id="accountEmail" autocomplete="off" placeholder="Same as your profile email"></label>
+        <label>Password
+          <span class="pw-row"><input type="password" id="accountPassword" autocomplete="new-password" spellcheck="false"><button type="button" id="pwToggle" class="ghost small-btn" aria-pressed="false">Show</button></span></label>
+        <label class="toggle span2"><input type="checkbox" id="accountFill"> Fill these on Workday's <b>Create Account</b> and <b>Sign In</b> pages</label>
+      </div>
+      <p class="hint">Each company's Workday site has its own account, so most people use the same email and password for all of them. Use a password you don't use anywhere else.
+        It's stored only in this browser and isn't encrypted. It's never included in <b>Export</b>, and it's only typed into password boxes on Workday's own <code>https://</code> sites.
+        The extension fills the boxes but doesn't click <b>Create Account</b> or <b>Sign In</b>. You do that.</p>
+    </section>
+
+    <section id="s-personal" class="card">
+      <h2>Personal information</h2>
+      <div class="grid">
+        <label>First name<input data-path="personal.firstName" autocomplete="given-name"></label>
+        <label>Middle name<input data-path="personal.middleName" autocomplete="additional-name"></label>
+        <label>Last name<input data-path="personal.lastName" autocomplete="family-name"></label>
+        <label>Email<input type="email" data-path="personal.email" autocomplete="email"></label>
+        <label>Phone device type
+          <select data-path="personal.phoneType">
+            <option value="Mobile">Mobile</option>
+            <option value="Home">Home</option>
+            <option value="Work">Work</option>
+          </select></label>
+        <label>Phone country<input data-path="personal.phoneCountry" placeholder="United States of America"></label>
+        <label>Phone number<input type="tel" data-path="personal.phoneNumber" placeholder="5551234567" autocomplete="tel-national"></label>
+        <label>Extension<input data-path="personal.phoneExtension"></label>
+      </div>
+    </section>
+
+    <section id="s-address" class="card">
+      <h2>Address</h2>
+      <div class="grid">
+        <label class="span2">Address line 1<input data-path="address.line1" autocomplete="address-line1"></label>
+        <label>Address line 2<input data-path="address.line2" autocomplete="address-line2"></label>
+        <label>City<input data-path="address.city" autocomplete="address-level2"></label>
+        <label>State / province<input data-path="address.state" placeholder="Texas or TX"></label>
+        <label>Postal code<input data-path="address.postalCode" autocomplete="postal-code"></label>
+        <label>County <small>(if asked)</small><input data-path="address.county"></label>
+        <label>Country<input data-path="address.country" placeholder="United States of America"></label>
+      </div>
+    </section>
+
+    <section id="s-links" class="card">
+      <h2>Online profiles</h2>
+      <div class="grid">
+        <label>LinkedIn URL<input type="url" data-path="links.linkedin" placeholder="https://www.linkedin.com/in/…"></label>
+        <label>GitHub URL<input type="url" data-path="links.github"></label>
+        <label>Portfolio / website<input type="url" data-path="links.portfolio"></label>
+        <label>Other website<input type="url" data-path="links.other"></label>
+      </div>
+      <p class="hint">Links also fill Workday's "Websites" rows (LinkedIn goes there only when the page has no LinkedIn field).</p>
+    </section>
+
+    <section id="s-resume" class="card">
+      <h2>Resume / CV</h2>
+      <div class="resume-row">
+        <div id="resumeInfo" class="resume-info">No resume saved.</div>
+        <label class="ghost file-btn">Choose file<input type="file" id="resumeFile" accept=".pdf,.doc,.docx,.rtf,.txt" hidden></label>
+        <button type="button" id="resumeRemove" class="ghost danger" hidden>Remove</button>
+      </div>
+      <p class="hint">Uploaded automatically into Workday's Resume/CV box (also works on the "Autofill with Resume" start page). Stored only in this browser.</p>
+    </section>
+
+    <section id="s-application" class="card">
+      <h2>Application details</h2>
+      <div class="grid">
+        <label class="span2">How did you hear about us?<input data-path="application.source"></label>
+        <label>Previously worked for the company?
+          <select data-path="application.previousWorker">
+            <option value="">— Skip (leave blank) —</option>
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select></label>
+        <label>Salary expectation<input data-path="application.salary" placeholder="e.g. 120000"></label>
+        <label>Available start date<input data-path="application.startDate" placeholder="e.g. 2 weeks notice"></label>
+      </div>
+      <p class="hint">Tip: separate fallbacks with <code>|</code> — e.g. <code>LinkedIn|Job Board|Website</code>. The first one that exists in the company's list is picked.</p>
+    </section>
+
+    <section id="s-work" class="card">
+      <div class="card-head"><h2>Work experience</h2><button type="button" class="ghost" data-add="work">+ Add job</button></div>
+      <div id="work-list" class="repeat-list"></div>
+      <p class="hint">Most recent first. The extension clicks Workday's "Add" button to create as many rows as you list here.</p>
+    </section>
+
+    <section id="s-education" class="card">
+      <div class="card-head"><h2>Education</h2><button type="button" class="ghost" data-add="education">+ Add school</button></div>
+      <div id="education-list" class="repeat-list"></div>
+    </section>
+
+    <section id="s-skills" class="card">
+      <h2>Skills & languages</h2>
+      <label class="block">Skills <small>(comma separated — each one is searched in Workday's skills picker)</small>
+        <textarea data-path="skills" rows="3" placeholder="Workday Studio, Workday Extend, XSLT, JavaScript"></textarea></label>
+      <div class="card-head sub"><h3>Languages</h3><button type="button" class="ghost" data-add="languages">+ Add language</button></div>
+      <div id="languages-list" class="repeat-list"></div>
+    </section>
+
+    <section id="s-eeo" class="card">
+      <h2>Voluntary disclosures <small>(optional — leave blank to skip)</small></h2>
+      <div class="grid">
+        <label>Gender
+          <select data-path="eeo.gender">
+            <option value="">— Skip (leave blank) —</option>
+            <option value="Male|Man">Male</option>
+            <option value="Female|Woman">Female</option>
+            <option value="Non-Binary|Nonbinary">Non-binary</option>
+            <option value="Decline to Self Identify|I do not wish to answer|I don't wish to answer|Prefer not to say|Decline">Decline to self-identify</option>
+          </select></label>
+        <label>Hispanic or Latino?
+          <select data-path="eeo.hispanic">
+            <option value="">— Skip (leave blank) —</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+            <option value="Decline to Self Identify|I do not wish to answer|I don't wish to answer|Prefer not to say">Decline to self-identify</option>
+          </select></label>
+        <label>Race / ethnicity
+          <select data-path="eeo.ethnicity">
+            <option value="">— Skip (leave blank) —</option>
+            <option value="American Indian or Alaska Native">American Indian or Alaska Native</option>
+            <option value="Asian">Asian</option>
+            <option value="Black or African American|Black">Black or African American</option>
+            <option value="Hispanic or Latino|Hispanic">Hispanic or Latino</option>
+            <option value="Native Hawaiian or Other Pacific Islander|Native Hawaiian">Native Hawaiian or Other Pacific Islander</option>
+            <option value="White">White</option>
+            <option value="Two or More Races|Two or more">Two or more races</option>
+            <option value="I do not wish to answer|I don't wish to answer|Decline to Self Identify|Prefer not to say">Decline to self-identify</option>
+          </select></label>
+        <label>Veteran status
+          <select data-path="eeo.veteran">
+            <option value="">— Skip (leave blank) —</option>
+            <option value="I am not a protected veteran|I am not a veteran|Not a veteran|No">I am not a protected veteran</option>
+            <option value="I identify as one or more of the classifications of protected veteran|I identify as|Yes">I identify as one or more of the classifications of protected veteran</option>
+            <option value="I do not wish to self-identify|I don't wish to answer|I do not wish to answer|Decline to Self Identify|Decline">I do not wish to self-identify</option>
+          </select></label>
+        <label class="span2">Disability
+          <select data-path="eeo.disability">
+            <option value="">— Skip (leave blank) —</option>
+            <option value="No, I do not have a disability|No, I don't have a disability|No">No, I do not have a disability and have not had one in the past</option>
+            <option value="Yes, I have a disability|Yes">Yes, I have a disability, or have had one in the past</option>
+            <option value="I do not want to answer|I do not wish to answer|I don't wish to answer|Decline">I do not want to answer</option>
+          </select></label>
+      </div>
+      <p class="hint">Wording differs between companies — each choice also matches the common alternatives (e.g. <code>I am not a protected veteran</code> also matches "I am not a veteran").</p>
+    </section>
+
+    <section id="s-qa" class="card">
+      <div class="card-head"><h2>My questions &amp; answers</h2><button type="button" class="primary" data-add="qa">+ Add question</button></div>
+      <p class="hint">Add any question an application asks. Type a few words from it — or paste the whole question — and your answer. Changes save automatically and are used on every application: dropdowns, Yes/No buttons, checkboxes and text boxes. Questions higher in the list are checked first (use ↑ ↓ to reorder). Separate alternatives with <code>|</code>, e.g. <code>sponsorship|visa</code>.</p>
+      <div class="qa-head"><span>Question (words it contains)</span><span></span><span>Your answer</span><span></span></div>
+      <div id="qa-list" class="repeat-list qa"></div>
+    </section>
+
+    <section id="s-settings" class="card">
+      <h2>Settings</h2>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" data-path="settings.autoAdd"> Click "Add" to create Work Experience / Education / Language rows</label>
+        <label class="toggle"><input type="checkbox" data-path="settings.floatingButton"> Show the floating ⚡ Autofill button on Workday pages</label>
+        <label class="toggle"><input type="checkbox" data-path="settings.autoNext"> After filling a step with no problems, click <b>Save and Continue</b> and fill the next step. Always stops at <b>Review</b>; you submit.</label>
+        <label class="toggle"><input type="checkbox" data-path="settings.autoRunOnStep"> Fill automatically whenever a new application step loads</label>
+        <label class="toggle"><input type="checkbox" data-path="settings.overwrite"> Overwrite fields that already have a value</label>
+        <label class="toggle"><input type="checkbox" data-path="settings.highlight"> Outline filled fields (green) and missing required fields (orange)</label>
+        <label class="toggle"><input type="checkbox" data-path="settings.acceptTerms"> Tick "I agree / I consent" checkboxes for me</label>
+      </div>
+      <p class="hint">Keyboard shortcut: <b>Alt+Shift+F</b> fills the current page (change it at chrome://extensions/shortcuts).</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <template id="tpl-work">
+    <div class="repeat-item">
+      <div class="item-head"><span class="item-title">Job</span><span class="item-tools"><button type="button" class="icon" data-move="-1" title="Move up">↑</button><button type="button" class="icon" data-move="1" title="Move down">↓</button><button type="button" class="icon danger" data-remove title="Remove">✕</button></span></div>
+      <div class="grid">
+        <label>Job title<input data-f="title"></label>
+        <label>Company<input data-f="company"></label>
+        <label>Location<input data-f="location" placeholder="City, State"></label>
+        <label class="toggle inline"><input type="checkbox" data-f="current"> I currently work here</label>
+        <label>From<input type="month" data-f="start"></label>
+        <label>To<input type="month" data-f="end"></label>
+        <label class="span3">Role description<textarea data-f="description" rows="4"></textarea></label>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-education">
+    <div class="repeat-item">
+      <div class="item-head"><span class="item-title">School</span><span class="item-tools"><button type="button" class="icon" data-move="-1" title="Move up">↑</button><button type="button" class="icon" data-move="1" title="Move down">↓</button><button type="button" class="icon danger" data-remove title="Remove">✕</button></span></div>
+      <div class="grid">
+        <label class="span2">School or university<input data-f="school"></label>
+        <label>Degree<input data-f="degree" list="dl-degree"></label>
+        <label>Field of study<input data-f="field"></label>
+        <label>GPA / overall result<input data-f="gpa"></label>
+        <label>From<input type="month" data-f="start"></label>
+        <label>To (actual or expected)<input type="month" data-f="end"></label>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-languages">
+    <div class="repeat-item compact">
+      <div class="grid">
+        <label>Language<input data-f="language"></label>
+        <label>Proficiency<input data-f="proficiency" list="dl-proficiency"></label>
+        <label class="toggle inline"><input type="checkbox" data-f="native"> Native / fluent</label>
+        <span class="item-tools end"><button type="button" class="icon danger" data-remove title="Remove">✕</button></span>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-qa">
+    <div class="repeat-item compact">
+      <div class="qa-row">
+        <input data-f="match" placeholder="e.g. willing to work weekends">
+        <span class="arrow">→</span>
+        <input data-f="answer" placeholder="e.g. Yes">
+        <span class="item-tools"><button type="button" class="icon" data-move="-1" title="Move up">↑</button><button type="button" class="icon" data-move="1" title="Move down">↓</button><button type="button" class="icon danger" data-remove title="Remove">✕</button></span>
+      </div>
+    </div>
+  </template>
+
+  <datalist id="dl-degree"><option value="Bachelor's Degree|Bachelors|Bachelor"><option value="Master's Degree|Masters|Master"><option value="Doctorate|PhD"><option value="Associate's Degree|Associate"><option value="High School Diploma"></datalist>
+  <datalist id="dl-proficiency"><option value="Fluent|Advanced|Native"><option value="Advanced"><option value="Intermediate"><option value="Beginner|Basic"></datalist>
+
+  <script src="profile-defaults.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

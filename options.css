@@ -1,0 +1,74 @@
+:root {
+  --bg: #f4f6f9; --card: #fff; --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+  --brand: #005cb9; --brand-ink: #fff; --danger: #c2410c; --accent: #ffb703;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f141b; --card: #171e28; --ink: #e5e7eb; --muted: #9ca3af; --line: #2a3441; --brand: #3b8ee6; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 14px 28px; background: var(--card); border-bottom: 1px solid var(--line); }
+.brand { display: flex; gap: 12px; align-items: center; }
+.brand img { width: 40px; height: 40px; }
+.brand h1 { margin: 0; font-size: 18px; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px; max-width: 980px; margin: 18px auto 0; padding: 0 20px; }
+.toc a { color: var(--brand); text-decoration: none; font-size: 12.5px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.toc a:hover { border-color: var(--brand); }
+main { max-width: 980px; margin: 0 auto; padding: 16px 20px 80px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin: 14px 0; scroll-margin-top: 90px; }
+.card h2 { margin: 0 0 12px; font-size: 16px; }
+.card h2 small, label small { color: var(--muted); font-weight: 400; }
+.card h3 { margin: 0; font-size: 14px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.card-head h2 { margin: 0; }
+.card-head.sub { margin-top: 16px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; }
+.span2 { grid-column: span 2; } .span3 { grid-column: 1 / -1; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .span2, .span3 { grid-column: auto; } }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+label.block { margin-bottom: 4px; }
+input, textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-weight: 400; width: 100%; }
+/* Dropdowns look exactly like the text boxes; only a small caret is added. */
+select { font: inherit; color: var(--ink); background-color: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 28px 8px 10px; font-weight: 400; width: 100%;
+  appearance: none; -webkit-appearance: none; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 52%, calc(100% - 11px) 52%; background-size: 4px 4px; background-repeat: no-repeat; }
+select option { background: var(--card); color: var(--ink); }
+select:focus, input:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: transparent; }
+textarea { resize: vertical; }
+.toggle { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.toggle input { width: 16px; height: 16px; accent-color: var(--brand); }
+.toggle.inline { align-self: end; padding-bottom: 9px; }
+.toggles { display: grid; gap: 10px; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+code { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 12px; }
+button, .file-btn { font: inherit; font-weight: 600; border-radius: 8px; padding: 7px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); flex-direction: row; display: inline-flex; align-items: center; }
+.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.primary.dirty { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent); }
+.ghost:hover, .file-btn:hover { border-color: var(--brand); color: var(--brand); }
+.danger { color: var(--danger); }
+.repeat-list { display: grid; gap: 10px; }
+.repeat-item { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: color-mix(in srgb, var(--bg) 45%, var(--card)); }
+.repeat-item.compact { padding: 8px 10px; }
+.item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.item-title { font-weight: 700; font-size: 13px; }
+.item-tools { display: inline-flex; gap: 4px; }
+.item-tools.end { align-self: end; justify-self: end; padding-bottom: 4px; }
+.icon { padding: 3px 8px; font-size: 12px; }
+.qa-row { display: grid; grid-template-columns: 1.4fr auto 1fr auto; gap: 8px; align-items: center; }
+.arrow { color: var(--muted); }
+.empty { color: var(--muted); font-size: 13px; padding: 6px 2px; }
+.resume-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.resume-info { flex: 1; min-width: 200px; padding: 9px 12px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+.resume-info.has { color: var(--ink); border-style: solid; }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #111827; color: #f9fafb; padding: 10px 16px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.3); z-index: 20; }
+.qa-head { display: grid; grid-template-columns: 1.4fr auto 1fr auto; gap: 8px; margin: 10px 0 6px; padding: 0 11px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.qa-head span:nth-child(2) { width: 14px; } .qa-head span:nth-child(4) { width: 96px; }
+#saveBtn { white-space: nowrap; min-width: 92px; justify-content: center; }
+.pw-row { display: flex; gap: 6px; }
+.pw-row input { flex: 1; min-width: 0; }
+.small-btn { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+#s-account .toggle { align-self: end; padding-bottom: 9px; }
